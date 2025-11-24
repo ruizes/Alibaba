@@ -1,6 +1,9 @@
 package cn.com.alibaba.biz.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,17 +23,53 @@ public class ReviewAnalysisService {
     // 模拟评价数据
     private List<ProductReview> reviewList = new ArrayList<ProductReview>();
     
-    // 好评关键词库
-    private static final String[] POSITIVE_WORDS = {
-        "好", "很好", "非常好", "不错", "很棒", "优秀", "满意", "喜欢", "推荐", 
-        "质量好", "性价比高", "服务好", "包装好", "速度快", "内容丰富", "印刷精美"
-    };
+    // 好评关键词库（包含权重）
+    private static final Map<String, Integer> POSITIVE_WORDS = new HashMap<>();
+    static {
+        POSITIVE_WORDS.put("好", 1);
+        POSITIVE_WORDS.put("很好", 2);
+        POSITIVE_WORDS.put("非常好", 3);
+        POSITIVE_WORDS.put("不错", 1);
+        POSITIVE_WORDS.put("很棒", 2);
+        POSITIVE_WORDS.put("优秀", 3);
+        POSITIVE_WORDS.put("满意", 2);
+        POSITIVE_WORDS.put("喜欢", 2);
+        POSITIVE_WORDS.put("推荐", 3);
+        POSITIVE_WORDS.put("质量好", 3);
+        POSITIVE_WORDS.put("性价比高", 3);
+        POSITIVE_WORDS.put("服务好", 2);
+        POSITIVE_WORDS.put("包装好", 2);
+        POSITIVE_WORDS.put("速度快", 2);
+        POSITIVE_WORDS.put("内容丰富", 3);
+        POSITIVE_WORDS.put("印刷精美", 2);
+        POSITIVE_WORDS.put("物超所值", 3);
+        POSITIVE_WORDS.put("超出预期", 3);
+        POSITIVE_WORDS.put("值得购买", 3);
+    }
     
-    // 差评关键词库
-    private static final String[] NEGATIVE_WORDS = {
-        "差", "很差", "非常差", "不好", "糟糕", "失望", "不满意", "不喜欢", "不推荐",
-        "质量差", "性价比低", "服务差", "包装差", "速度慢", "内容空洞", "印刷粗糙"
-    };
+    // 差评关键词库（包含权重）
+    private static final Map<String, Integer> NEGATIVE_WORDS = new HashMap<>();
+    static {
+        NEGATIVE_WORDS.put("差", 1);
+        NEGATIVE_WORDS.put("很差", 2);
+        NEGATIVE_WORDS.put("非常差", 3);
+        NEGATIVE_WORDS.put("不好", 1);
+        NEGATIVE_WORDS.put("糟糕", 2);
+        NEGATIVE_WORDS.put("失望", 2);
+        NEGATIVE_WORDS.put("不满意", 2);
+        NEGATIVE_WORDS.put("不喜欢", 1);
+        NEGATIVE_WORDS.put("不推荐", 3);
+        NEGATIVE_WORDS.put("质量差", 3);
+        NEGATIVE_WORDS.put("性价比低", 3);
+        NEGATIVE_WORDS.put("服务差", 2);
+        NEGATIVE_WORDS.put("包装差", 2);
+        NEGATIVE_WORDS.put("速度慢", 2);
+        NEGATIVE_WORDS.put("内容空洞", 3);
+        NEGATIVE_WORDS.put("印刷粗糙", 2);
+        NEGATIVE_WORDS.put("物无所值", 3);
+        NEGATIVE_WORDS.put("低于预期", 3);
+        NEGATIVE_WORDS.put("不值得购买", 3);
+    }
     
     public ReviewAnalysisService() {
         // 初始化模拟评价数据
@@ -42,25 +81,25 @@ public class ReviewAnalysisService {
      */
     private void initReviewData() {
         // 商品1的评价
-        reviewList.add(new ProductReview(1, "user1", 5, "这本书非常好，内容实用，值得推荐！"));
-        reviewList.add(new ProductReview(1, "user2", 4, "不错的职场小说，很有启发，质量也很好。"));
-        reviewList.add(new ProductReview(1, "user3", 3, "内容一般，印刷还可以，但价格有点贵。"));
-        reviewList.add(new ProductReview(1, "user4", 5, "非常喜欢这本书，包装精美，发货速度快！"));
-        reviewList.add(new ProductReview(1, "user5", 2, "这本书内容空洞，性价比不高，不推荐。"));
+        reviewList.add(new ProductReview(1, "user1", 5, "这本书非常好，内容实用，值得推荐！", new Date(System.currentTimeMillis() - 3600000 * 24 * 7)));
+        reviewList.add(new ProductReview(1, "user2", 4, "不错的职场小说，很有启发，质量也很好。", new Date(System.currentTimeMillis() - 3600000 * 24 * 6)));
+        reviewList.add(new ProductReview(1, "user3", 3, "内容一般，印刷还可以，但价格有点贵。", new Date(System.currentTimeMillis() - 3600000 * 24 * 5)));
+        reviewList.add(new ProductReview(1, "user4", 5, "非常喜欢这本书，包装精美，发货速度快！", new Date(System.currentTimeMillis() - 3600000 * 24 * 4)));
+        reviewList.add(new ProductReview(1, "user5", 2, "这本书内容空洞，性价比不高，不推荐。", new Date(System.currentTimeMillis() - 3600000 * 24 * 3)));
         
         // 商品2的评价
-        reviewList.add(new ProductReview(2, "user1", 5, "Java编程思想是一本经典好书，内容深入，推荐！"));
-        reviewList.add(new ProductReview(2, "user6", 4, "不错的Java书籍，适合有一定基础的开发者。"));
-        reviewList.add(new ProductReview(2, "user7", 5, "质量很好，印刷精美，是学习Java的必备书籍。"));
-        reviewList.add(new ProductReview(2, "user8", 3, "内容有点难，不太适合初学者，价格也偏高。"));
-        reviewList.add(new ProductReview(2, "user9", 5, "非常满意，包装好，发货快，值得购买！"));
+        reviewList.add(new ProductReview(2, "user1", 5, "Java编程思想是一本经典好书，内容深入，推荐！", new Date(System.currentTimeMillis() - 3600000 * 24 * 7)));
+        reviewList.add(new ProductReview(2, "user6", 4, "不错的Java书籍，适合有一定基础的开发者。", new Date(System.currentTimeMillis() - 3600000 * 24 * 6)));
+        reviewList.add(new ProductReview(2, "user7", 5, "质量很好，印刷精美，是学习Java的必备书籍。", new Date(System.currentTimeMillis() - 3600000 * 24 * 5)));
+        reviewList.add(new ProductReview(2, "user8", 3, "内容有点难，不太适合初学者，价格也偏高。", new Date(System.currentTimeMillis() - 3600000 * 24 * 4)));
+        reviewList.add(new ProductReview(2, "user9", 5, "非常满意，包装好，发货快，值得购买！", new Date(System.currentTimeMillis() - 3600000 * 24 * 3)));
         
         // 商品3的评价
-        reviewList.add(new ProductReview(3, "user10", 5, "人类简史是一本很棒的书，内容丰富，开阔眼界！"));
-        reviewList.add(new ProductReview(3, "user11", 4, "不错的历史书籍，很有启发性，值得一读。"));
-        reviewList.add(new ProductReview(3, "user12", 5, "质量好，印刷精美，包装也不错。"));
-        reviewList.add(new ProductReview(3, "user13", 2, "内容枯燥，不太容易读下去，失望。"));
-        reviewList.add(new ProductReview(3, "user14", 4, "发货速度快，服务好，整体满意。"));
+        reviewList.add(new ProductReview(3, "user10", 5, "人类简史是一本很棒的书，内容丰富，开阔眼界！", new Date(System.currentTimeMillis() - 3600000 * 24 * 7)));
+        reviewList.add(new ProductReview(3, "user11", 4, "不错的历史书籍，很有启发性，值得一读。", new Date(System.currentTimeMillis() - 3600000 * 24 * 6)));
+        reviewList.add(new ProductReview(3, "user12", 5, "质量好，印刷精美，包装也不错。", new Date(System.currentTimeMillis() - 3600000 * 24 * 5)));
+        reviewList.add(new ProductReview(3, "user13", 2, "内容枯燥，不太容易读下去，失望。", new Date(System.currentTimeMillis() - 3600000 * 24 * 4)));
+        reviewList.add(new ProductReview(3, "user14", 4, "发货速度快，服务好，整体满意。", new Date(System.currentTimeMillis() - 3600000 * 24 * 3)));
     }
     
     /**
@@ -83,23 +122,31 @@ public class ReviewAnalysisService {
         // 计算总体评分
         double averageRating = calculateAverageRating(productReviews);
         
+        // 计算评分分布
+        Map<Integer, Integer> ratingDistribution = calculateRatingDistribution(productReviews);
+        
         // 提取好评关键词
         List<ReviewKeyword> positiveKeywords = extractPositiveKeywords(productReviews);
         
         // 提取差评关键词
         List<ReviewKeyword> negativeKeywords = extractNegativeKeywords(productReviews);
         
+        // 分析评价趋势
+        Map<String, Double> ratingTrend = analyzeRatingTrend(productReviews);
+        
         // 生成可视化报告数据
         Map<String, Object> visualizationData = generateVisualizationData(
-            averageRating, positiveKeywords, negativeKeywords);
+            averageRating, ratingDistribution, positiveKeywords, negativeKeywords, ratingTrend);
         
         // 构建结果
         analysisResult.put("success", true);
         analysisResult.put("productId", productId);
         analysisResult.put("reviewCount", productReviews.size());
         analysisResult.put("averageRating", averageRating);
+        analysisResult.put("ratingDistribution", ratingDistribution);
         analysisResult.put("positiveKeywords", positiveKeywords);
         analysisResult.put("negativeKeywords", negativeKeywords);
+        analysisResult.put("ratingTrend", ratingTrend);
         analysisResult.put("visualizationData", visualizationData);
         
         return analysisResult;
@@ -154,23 +201,38 @@ public class ReviewAnalysisService {
                 String content = review.getReview_content();
                 
                 // 匹配好评关键词
-                for (String positiveWord : POSITIVE_WORDS) {
+                for (Map.Entry<String, Integer> entry : POSITIVE_WORDS.entrySet()) {
+                    String positiveWord = entry.getKey();
+                    int weight = entry.getValue();
+                    
                     Pattern pattern = Pattern.compile(positiveWord);
                     Matcher matcher = pattern.matcher(content);
                     
                     while (matcher.find()) {
                         if (keywordMap.containsKey(positiveWord)) {
-                            keywordMap.get(positiveWord).incrementCount();
+                            keywordMap.get(positiveWord).incrementCount(weight);
                         } else {
-                            keywordMap.put(positiveWord, new ReviewKeyword(
-                                review.getProduct_id(), positiveWord, 1));
+                            ReviewKeyword keyword = new ReviewKeyword(
+                                review.getProduct_id(), positiveWord, 1);
+                            keyword.setWeight(weight);
+                            keywordMap.put(positiveWord, keyword);
                         }
                     }
                 }
             }
         }
         
-        return new ArrayList<ReviewKeyword>(keywordMap.values());
+        // 按关键词出现次数排序
+        List<ReviewKeyword> sortedKeywords = new ArrayList<ReviewKeyword>(keywordMap.values());
+        Collections.sort(sortedKeywords, new Comparator<ReviewKeyword>() {
+            @Override
+            public int compare(ReviewKeyword o1, ReviewKeyword o2) {
+                return o2.getCount() - o1.getCount();
+            }
+        });
+        
+        // 只返回前10个关键词
+        return sortedKeywords.subList(0, Math.min(10, sortedKeywords.size()));
     }
     
     /**
@@ -187,62 +249,160 @@ public class ReviewAnalysisService {
                 String content = review.getReview_content();
                 
                 // 匹配差评关键词
-                for (String negativeWord : NEGATIVE_WORDS) {
+                for (Map.Entry<String, Integer> entry : NEGATIVE_WORDS.entrySet()) {
+                    String negativeWord = entry.getKey();
+                    int weight = entry.getValue();
+                    
                     Pattern pattern = Pattern.compile(negativeWord);
                     Matcher matcher = pattern.matcher(content);
                     
                     while (matcher.find()) {
                         if (keywordMap.containsKey(negativeWord)) {
-                            keywordMap.get(negativeWord).incrementCount();
+                            keywordMap.get(negativeWord).incrementCount(weight);
                         } else {
-                            keywordMap.put(negativeWord, new ReviewKeyword(
-                                review.getProduct_id(), negativeWord, 0));
+                            ReviewKeyword keyword = new ReviewKeyword(
+                                review.getProduct_id(), negativeWord, 0);
+                            keyword.setWeight(weight);
+                            keywordMap.put(negativeWord, keyword);
                         }
                     }
                 }
             }
         }
         
-        return new ArrayList<ReviewKeyword>(keywordMap.values());
+        // 按关键词出现次数排序
+        List<ReviewKeyword> sortedKeywords = new ArrayList<ReviewKeyword>(keywordMap.values());
+        Collections.sort(sortedKeywords, new Comparator<ReviewKeyword>() {
+            @Override
+            public int compare(ReviewKeyword o1, ReviewKeyword o2) {
+                return o2.getCount() - o1.getCount();
+            }
+        });
+        
+        // 只返回前10个关键词
+        return sortedKeywords.subList(0, Math.min(10, sortedKeywords.size()));
+    }
+    
+    /**
+     * 计算评分分布
+     * @param reviews 评价列表
+     * @return 评分分布（键：评分，值：数量）
+     */
+    private Map<Integer, Integer> calculateRatingDistribution(List<ProductReview> reviews) {
+        Map<Integer, Integer> distribution = new HashMap<Integer, Integer>();
+        
+        for (int i = 1; i <= 5; i++) {
+            distribution.put(i, 0);
+        }
+        
+        for (ProductReview review : reviews) {
+            int rating = review.getRating();
+            distribution.put(rating, distribution.get(rating) + 1);
+        }
+        
+        return distribution;
+    }
+    
+    /**
+     * 分析评价趋势
+     * @param reviews 评价列表
+     * @return 评价趋势（键：日期，值：平均评分）
+     */
+    private Map<String, Double> analyzeRatingTrend(List<ProductReview> reviews) {
+        Map<String, Double> trend = new HashMap<String, Double>();
+        Map<String, List<Integer>> dailyRatings = new HashMap<String, List<Integer>>();
+        
+        // 按日期分组评价
+        for (ProductReview review : reviews) {
+            Date reviewDate = review.getReview_date();
+            // 简化日期格式为YYYY-MM-DD
+            String dateStr = new java.text.SimpleDateFormat("yyyy-MM-dd").format(reviewDate);
+            
+            if (!dailyRatings.containsKey(dateStr)) {
+                dailyRatings.put(dateStr, new ArrayList<Integer>());
+            }
+            dailyRatings.get(dateStr).add(review.getRating());
+        }
+        
+        // 计算每日平均评分
+        for (Map.Entry<String, List<Integer>> entry : dailyRatings.entrySet()) {
+            String dateStr = entry.getKey();
+            List<Integer> ratings = entry.getValue();
+            
+            double average = 0.0;
+            for (int rating : ratings) {
+                average += rating;
+            }
+            average /= ratings.size();
+            average = Math.round(average * 10) / 10.0;
+            
+            trend.put(dateStr, average);
+        }
+        
+        return trend;
     }
     
     /**
      * 生成可视化报告数据
      * @param averageRating 平均评分
+     * @param ratingDistribution 评分分布
      * @param positiveKeywords 好评关键词
      * @param negativeKeywords 差评关键词
+     * @param ratingTrend 评价趋势
      * @return 可视化数据
      */
     private Map<String, Object> generateVisualizationData(double averageRating, 
-            List<ReviewKeyword> positiveKeywords, List<ReviewKeyword> negativeKeywords) {
+            Map<Integer, Integer> ratingDistribution, List<ReviewKeyword> positiveKeywords, 
+            List<ReviewKeyword> negativeKeywords, Map<String, Double> ratingTrend) {
         
         Map<String, Object> visualizationData = new HashMap<String, Object>();
         
-        // 评分分布数据
-        Map<String, Integer> ratingDistribution = new HashMap<String, Integer>();
-        ratingDistribution.put("5星", (int) Math.round(averageRating * 20));
-        ratingDistribution.put("4星", (int) Math.round(averageRating * 15));
-        ratingDistribution.put("3星", (int) Math.round((5 - averageRating) * 10));
-        ratingDistribution.put("2星", (int) Math.round((5 - averageRating) * 8));
-        ratingDistribution.put("1星", (int) Math.round((5 - averageRating) * 7));
+        // 评分分布数据（转换为百分比）
+        Map<String, Integer> ratingDistributionPercent = new HashMap<String, Integer>();
+        int totalReviews = 0;
+        for (int count : ratingDistribution.values()) {
+            totalReviews += count;
+        }
         
-        visualizationData.put("ratingDistribution", ratingDistribution);
+        for (Map.Entry<Integer, Integer> entry : ratingDistribution.entrySet()) {
+            int rating = entry.getKey();
+            int count = entry.getValue();
+            int percent = totalReviews > 0 ? (int) Math.round((double) count / totalReviews * 100) : 0;
+            ratingDistributionPercent.put(rating + "星", percent);
+        }
         
-        // 好评关键词云数据
+        visualizationData.put("ratingDistribution", ratingDistributionPercent);
+        
+        // 好评关键词云数据（按权重调整大小）
         Map<String, Integer> positiveWordCloud = new HashMap<String, Integer>();
         for (ReviewKeyword keyword : positiveKeywords) {
-            positiveWordCloud.put(keyword.getKeyword(), keyword.getCount());
+            // 权重越高，关键词显示越大
+            int size = keyword.getCount() * keyword.getWeight();
+            positiveWordCloud.put(keyword.getKeyword(), size);
         }
         
         visualizationData.put("positiveWordCloud", positiveWordCloud);
         
-        // 差评关键词云数据
+        // 差评关键词云数据（按权重调整大小）
         Map<String, Integer> negativeWordCloud = new HashMap<String, Integer>();
         for (ReviewKeyword keyword : negativeKeywords) {
-            negativeWordCloud.put(keyword.getKeyword(), keyword.getCount());
+            // 权重越高，关键词显示越大
+            int size = keyword.getCount() * keyword.getWeight();
+            negativeWordCloud.put(keyword.getKeyword(), size);
         }
         
         visualizationData.put("negativeWordCloud", negativeWordCloud);
+        
+        // 评价趋势数据
+        visualizationData.put("ratingTrend", ratingTrend);
+        
+        // 总体评分数据
+        Map<String, Object> overallRating = new HashMap<String, Object>();
+        overallRating.put("average", averageRating);
+        overallRating.put("totalReviews", totalReviews);
+        overallRating.put("starRating", (int) Math.round(averageRating));
+        
+        visualizationData.put("overallRating", overallRating);
         
         return visualizationData;
     }

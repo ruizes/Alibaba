@@ -11,6 +11,7 @@ public class ReviewKeyword {
     private String keyword;
     private int type; // 1:好评关键词, 0:差评关键词
     private int count;
+    private int weight; // 关键词权重，用于排序和可视化
     
     public ReviewKeyword() {
         super();
@@ -22,6 +23,7 @@ public class ReviewKeyword {
         this.keyword = keyword;
         this.type = type;
         this.count = 1;
+        this.weight = 1;
     }
     
     public int getKeyword_id() {
@@ -55,7 +57,18 @@ public class ReviewKeyword {
         this.count = count;
     }
     
+    public int getWeight() {
+        return weight;
+    }
+    public void setWeight(int weight) {
+        this.weight = weight;
+    }
+    
     public void incrementCount() {
         this.count++;
+    }
+    
+    public void incrementCount(int weight) {
+        this.count += weight;
     }
 }

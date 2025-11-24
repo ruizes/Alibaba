@@ -140,182 +140,274 @@ public class IntelligentSearchService {
         return results;
     }
     
-    // 拼写纠错方法
+    // 拼写纠错方法 - 增强版
     private String spellCorrection(String query) {
-        // 简单的拼写纠错实现
+        // 常见拼写错误映射表
         Map<String, String> corrections = new HashMap<>();
         corrections.put("iphon", "iphone");
+        corrections.put("iphonex", "iphone x");
+        corrections.put("iphone14pro", "iphone 14 pro");
         corrections.put("huawe", "华为");
+        corrections.put("huaweimate", "华为mate");
         corrections.put("xiaom", "小米");
+        corrections.put("xiaomimi", "小米 mi");
         corrections.put("macbok", "macbook");
+        corrections.put("macbookpro", "macbook pro");
         corrections.put("laptop", "笔记本电脑");
+        corrections.put("notebook", "笔记本电脑");
         corrections.put("phone", "手机");
+        corrections.put("mobile", "手机");
         corrections.put("pad", "平板");
         corrections.put("tablet", "平板");
         corrections.put("game", "游戏");
+        corrections.put("gaming", "游戏");
         corrections.put("performance", "性能");
+        corrections.put("speed", "性能");
         corrections.put("camera", "拍照");
+        corrections.put("photo", "拍照");
         corrections.put("battery", "续航");
+        corrections.put("batterylife", "续航");
         corrections.put("screen", "屏幕");
+        corrections.put("display", "屏幕");
         corrections.put("chip", "芯片");
+        corrections.put("processor", "芯片");
         corrections.put("gpu", "显卡");
+        corrections.put("graphic", "显卡");
+        corrections.put("java编程思想4", "Java编程思想（第4版）");
+        corrections.put("java编程思想", "Java编程思想（第4版）");
         
         String[] words = query.split("\\s+");
         StringBuilder corrected = new StringBuilder();
         for (String word : words) {
-            if (corrections.containsKey(word.toLowerCase())) {
-                corrected.append(corrections.get(word.toLowerCase())).append(" ");
-            } else {
-                corrected.append(word).append(" ");
+            String lowerWord = word.toLowerCase();
+            
+            // 首先尝试精确匹配
+            if (corrections.containsKey(lowerWord)) {
+                corrected.append(corrections.get(lowerWord)).append(" ");
+            }
+            // 其次尝试模糊匹配（编辑距离为1或2）
+            else {
+                String bestMatch = findBestFuzzyMatch(lowerWord, corrections.keySet());
+                if (bestMatch != null) {
+                    corrected.append(corrections.get(bestMatch)).append(" ");
+                }
+                // 最后保留原词
+                else {
+                    corrected.append(word).append(" ");
+                }
             }
         }
         return corrected.toString().trim();
     }
     
-    // 语义联想方法
-    private List<String> semanticSuggestions(String query) {
-        // 简单的语义联想实现
-        Map<String, List<String>> suggestionsMap = new HashMap<>();
-        suggestionsMap.put("iphone", Arrays.asList("iPhone 14 Pro", "iPhone 13", "iPhone 12", "苹果手机", "苹果笔记本"));
-        suggestionsMap.put("华为", Arrays.asList("华为Mate 50 Pro", "华为P60", "华为nova 10", "华为笔记本", "华为平板"));
-        suggestionsMap.put("小米", Arrays.asList("小米13 Ultra", "小米12", "小米11", "小米笔记本", "小米平板"));
-        suggestionsMap.put("macbook", Arrays.asList("MacBook Pro 14", "MacBook Air", "苹果笔记本电脑", "M2芯片", "高分辨率屏幕"));
-        suggestionsMap.put("笔记本电脑", Arrays.asList("游戏笔记本", "创作笔记本", "轻薄笔记本", "高性能笔记本", "办公笔记本"));
-        suggestionsMap.put("手机", Arrays.asList("智能手机", "旗舰手机", "拍照手机", "游戏手机", "续航手机"));
-        suggestionsMap.put("平板", Arrays.asList("平板电脑", "iPad", "华为平板", "小米平板", "三星平板"));
-        suggestionsMap.put("游戏", Arrays.asList("游戏笔记本", "游戏手机", "游戏显卡", "高性能", "散热"));
-        suggestionsMap.put("拍照", Arrays.asList("拍照手机", "徕卡影像", "哈苏认证", "蔡司认证", "高像素"));
-        suggestionsMap.put("续航", Arrays.asList("续航手机", "长续航", "大电池", "快充", "电池容量"));
-        suggestionsMap.put("屏幕", Arrays.asList("高分辨率屏幕", "OLED屏幕", "高刷新率", "屏幕素质", "护眼屏幕"));
-        suggestionsMap.put("芯片", Arrays.asList("A16芯片", "M2 Pro芯片", "骁龙8 Gen 2", "天玑9200", "高性能芯片"));
-        suggestionsMap.put("显卡", Arrays.asList("RTX 4070", "RTX 4080", "RTX 4060", "游戏显卡", "独立显卡"));
+    // 模糊匹配辅助方法（计算编辑距离）
+    private String findBestFuzzyMatch(String word, Set<String> candidates) {
+        String bestMatch = null;
+        int minDistance = Integer.MAX_VALUE;
         
-        List<String> suggestions = new ArrayList<>();
-        String[] words = query.split("\\s+");
-        for (String word : words) {
-            if (suggestionsMap.containsKey(word.toLowerCase())) {
-                suggestions.addAll(suggestionsMap.get(word.toLowerCase()));
+        for (String candidate : candidates) {
+            int distance = calculateLevenshteinDistance(word, candidate);
+            // 只考虑编辑距离小于等于2的匹配
+            if (distance <= 2 && distance < minDistance) {
+                minDistance = distance;
+                bestMatch = candidate;
             }
         }
         
-        // 去重并限制数量
-        Set<String> uniqueSuggestions = new HashSet<>(suggestions);
-        return new ArrayList<>(uniqueSuggestions).subList(0, Math.min(5, uniqueSuggestions.size()));
+        return bestMatch;
     }
     
-    /**
-     * 拼写纠错
-     * @param query 原始查询
-     * @return 纠错后的查询
-     */
-    private String spellCorrection(String query) {
-        // 简单的拼写纠错实现
-        // 实际应用中可以使用更复杂的算法或第三方库
-        if (query.equalsIgnoreCase("java编程思想4")) {
-            return "Java编程思想（第4版）";
-        }
-        return query;
-    }
-    
-    // 语义联想方法
-    private List<String> semanticSuggestions(String query) {
-        // 简单的语义联想实现
-        Map<String, List<String>> suggestionsMap = new HashMap<>();
-        suggestionsMap.put("iphone", Arrays.asList("iPhone 14 Pro", "iPhone 13", "iPhone 12", "苹果手机", "苹果笔记本"));
-        suggestionsMap.put("华为", Arrays.asList("华为Mate 50 Pro", "华为P60", "华为nova 10", "华为笔记本", "华为平板"));
-        suggestionsMap.put("小米", Arrays.asList("小米13 Ultra", "小米12", "小米11", "小米笔记本", "小米平板"));
-        suggestionsMap.put("macbook", Arrays.asList("MacBook Pro 14", "MacBook Air", "苹果笔记本电脑", "M2芯片", "高分辨率屏幕"));
-        suggestionsMap.put("笔记本电脑", Arrays.asList("游戏笔记本", "创作笔记本", "轻薄笔记本", "高性能笔记本", "办公笔记本"));
-        suggestionsMap.put("手机", Arrays.asList("智能手机", "旗舰手机", "拍照手机", "游戏手机", "续航手机"));
-        suggestionsMap.put("平板", Arrays.asList("平板电脑", "iPad", "华为平板", "小米平板", "三星平板"));
-        suggestionsMap.put("游戏", Arrays.asList("游戏笔记本", "游戏手机", "游戏显卡", "高性能", "散热"));
-        suggestionsMap.put("拍照", Arrays.asList("拍照手机", "徕卡影像", "哈苏认证", "蔡司认证", "高像素"));
-        suggestionsMap.put("续航", Arrays.asList("续航手机", "长续航", "大电池", "快充", "电池容量"));
-        suggestionsMap.put("屏幕", Arrays.asList("高分辨率屏幕", "OLED屏幕", "高刷新率", "屏幕素质", "护眼屏幕"));
-        suggestionsMap.put("芯片", Arrays.asList("A16芯片", "M2 Pro芯片", "骁龙8 Gen 2", "天玑9200", "高性能芯片"));
-        suggestionsMap.put("显卡", Arrays.asList("RTX 4070", "RTX 4080", "RTX 4060", "游戏显卡", "独立显卡"));
+    // 计算Levenshtein编辑距离
+    private int calculateLevenshteinDistance(String s1, String s2) {
+        int[][] dp = new int[s1.length() + 1][s2.length() + 1];
         
-        List<String> suggestions = new ArrayList<>();
-        String[] words = query.split("\\s+");
-        for (String word : words) {
-            if (suggestionsMap.containsKey(word.toLowerCase())) {
-                suggestions.addAll(suggestionsMap.get(word.toLowerCase()));
+        for (int i = 0; i <= s1.length(); i++) {
+            dp[i][0] = i;
+        }
+        
+        for (int j = 0; j <= s2.length(); j++) {
+            dp[0][j] = j;
+        }
+        
+        for (int i = 1; i <= s1.length(); i++) {
+            for (int j = 1; j <= s2.length(); j++) {
+                int cost = s1.charAt(i - 1) == s2.charAt(j - 1) ? 0 : 1;
+                dp[i][j] = Math.min(Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1), dp[i - 1][j - 1] + cost);
             }
         }
         
-        // 去重并限制数量
-        Set<String> uniqueSuggestions = new HashSet<>(suggestions);
-        return new ArrayList<>(uniqueSuggestions).subList(0, Math.min(5, uniqueSuggestions.size()));
+        return dp[s1.length()][s2.length()];
     }
     
-    // 智能搜索方法（带参数）
-    public List<Product> intelligentSearch(String queryString, Integer categoryId, Double minPrice, Double maxPrice) throws IOException, ParseException {
-        // 拼写纠错
-        String correctedQuery = spellCorrection(queryString);
+    // 语义联想方法 - 增强版
+    private List<String> semanticSuggestions(String query) {
+        // 从商品数据中动态提取关键词和联想词
+        Map<String, Set<String>> brandMap = new HashMap<>(); // 品牌 -> 相关商品/分类
+        Map<String, Set<String>> categoryMap = new HashMap<>(); // 分类 -> 相关商品/品牌/特征
+        Map<String, Set<String>> featureMap = new HashMap<>(); // 特征 -> 相关商品/分类/品牌
+        Map<String, Set<String>> productMap = new HashMap<>(); // 商品 -> 相关品牌/分类/特征
         
-        // 语义联想
-        List<String> suggestions = semanticSuggestions(correctedQuery);
+        // 预定义分类映射
+        Map<Integer, String> categoryNames = new HashMap<>();
+        categoryNames.put(1, "手机");
+        categoryNames.put(2, "笔记本电脑");
+        categoryNames.put(3, "平板");
         
-        // 创建查询
-        IndexReader reader = DirectoryReader.open(directory);
-        IndexSearcher searcher = new IndexSearcher(reader);
+        // 预定义品牌、分类、特征关键词库
+        Set<String> brands = new HashSet<>(Arrays.asList("iphone", "苹果", "华为", "小米", "oppo", "vivo", "macbook", "联想", "戴尔", "华硕", "惠普", "三星", "微软"));
+        Set<String> categories = new HashSet<>(Arrays.asList("手机", "笔记本电脑", "平板"));
+        Set<String> features = new HashSet<>(Arrays.asList("拍照", "续航", "性能", "屏幕", "芯片", "显卡", "游戏", "轻薄", "创作", "办公", "鸿蒙", "徕卡", "哈苏", "蔡司", "快充", "高分辨率", "oled", "高刷新率"));
         
-        // 多字段查询
-        String[] fields = {"name", "intro"};
-        MultiFieldQueryParser parser = new MultiFieldQueryParser(Version.LUCENE_47, fields, analyzer);
-        Query query = parser.parse(correctedQuery);
-        
-        // 添加分类筛选
-        if (categoryId != null && categoryId > 0) {
-            Query categoryQuery = new TermQuery(new Term("categoryId", String.valueOf(categoryId)));
-            query = new BooleanQuery().add(query, BooleanClause.Occur.MUST).add(categoryQuery, BooleanClause.Occur.MUST);
-        }
-        
-        // 添加价格范围筛选
-        if (minPrice != null || maxPrice != null) {
-            NumericRangeQuery<Double> priceQuery = NumericRangeQuery.newDoubleRange("basePrice", minPrice, maxPrice, true, true);
-            query = new BooleanQuery().add(query, BooleanClause.Occur.MUST).add(priceQuery, BooleanClause.Occur.MUST);
-        }
-        
-        // 执行查询
-        TopDocs topDocs = searcher.search(query, 100);
-        ScoreDoc[] scoreDocs = topDocs.scoreDocs;
-        
-        // 高亮显示
-        Highlighter highlighter = new Highlighter(new SimpleHTMLFormatter("<span class='highlight'>", "</span>"), new QueryScorer(query));
-        
-        List<Product> results = new ArrayList<>();
-        for (ScoreDoc scoreDoc : scoreDocs) {
-            Document doc = searcher.doc(scoreDoc.doc);
-            Product product = new Product();
-            product.setProductId(Integer.parseInt(doc.get("productId")));
-            product.setName(doc.get("name"));
-            product.setIntro(doc.get("intro"));
-            product.setCategoryId(Integer.parseInt(doc.get("categoryId")));
-            product.setBasePrice(Double.parseDouble(doc.get("basePrice")));
+        // 从商品数据中提取关键词并建立关联
+        for (Product product : mockProducts) {
+            String productName = product.getName().toLowerCase();
+            String productIntro = product.getIntro().toLowerCase();
+            String categoryName = categoryNames.get(product.getCategoryId());
             
-            // 高亮处理
-            try {
-                TokenStream tokenStream = analyzer.tokenStream("name", new StringReader(product.getName()));
-                String highlightedName = highlighter.getBestFragment(tokenStream, product.getName());
-                if (highlightedName != null) {
-                    product.setName(highlightedName);
+            // 提取商品所属的品牌
+            Set<String> productBrands = new HashSet<>();
+            for (String brand : brands) {
+                if (productName.contains(brand) || productIntro.contains(brand)) {
+                    productBrands.add(brand);
+                    // 建立品牌与商品、分类的关联
+                    brandMap.computeIfAbsent(brand, k -> new HashSet<>()).add(productName);
+                    brandMap.computeIfAbsent(brand, k -> new HashSet<>()).add(categoryName);
                 }
-                
-                tokenStream = analyzer.tokenStream("intro", new StringReader(product.getIntro()));
-                String highlightedIntro = highlighter.getBestFragment(tokenStream, product.getIntro());
-                if (highlightedIntro != null) {
-                    product.setIntro(highlightedIntro);
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
             }
             
-            results.add(product);
+            // 建立分类与商品、品牌、特征的关联
+            categoryMap.computeIfAbsent(categoryName, k -> new HashSet<>()).add(productName);
+            categoryMap.computeIfAbsent(categoryName, k -> new HashSet<>()).addAll(productBrands);
+            
+            // 提取商品的特征
+            Set<String> productFeatures = new HashSet<>();
+            for (String feature : features) {
+                if (productIntro.contains(feature)) {
+                    productFeatures.add(feature);
+                    // 建立特征与商品、分类、品牌的关联
+                    featureMap.computeIfAbsent(feature, k -> new HashSet<>()).add(productName);
+                    featureMap.computeIfAbsent(feature, k -> new HashSet<>()).add(categoryName);
+                    featureMap.computeIfAbsent(feature, k -> new HashSet<>()).addAll(productBrands);
+                    // 建立分类与特征的关联
+                    categoryMap.computeIfAbsent(categoryName, k -> new HashSet<>()).add(feature);
+                }
+            }
+            
+            // 建立商品与品牌、分类、特征的关联
+            productMap.computeIfAbsent(productName, k -> new HashSet<>()).addAll(productBrands);
+            productMap.computeIfAbsent(productName, k -> new HashSet<>()).add(categoryName);
+            productMap.computeIfAbsent(productName, k -> new HashSet<>()).addAll(productFeatures);
         }
         
-        reader.close();
-        return results;
+        List<String> suggestions = new ArrayList<>();
+        String[] queryWords = query.split("\\s+");
+        
+        // 分析查询词类型并生成联想
+        for (String word : queryWords) {
+            String lowerWord = word.toLowerCase();
+            
+            // 1. 如果是品牌词
+            if (brands.contains(lowerWord)) {
+                // 添加相关商品
+                if (brandMap.containsKey(lowerWord)) {
+                    suggestions.addAll(brandMap.get(lowerWord));
+                }
+                // 添加相关分类
+                suggestions.addAll(categories);
+                // 添加该品牌常见的特征
+                suggestions.addAll(Arrays.asList("拍照", "续航", "性能", "屏幕"));
+            }
+            // 2. 如果是分类词
+            else if (categories.contains(lowerWord)) {
+                // 添加相关品牌
+                suggestions.addAll(brands);
+                // 添加相关商品
+                if (categoryMap.containsKey(lowerWord)) {
+                    suggestions.addAll(categoryMap.get(lowerWord));
+                }
+                // 添加该分类常见的特征
+                if (lowerWord.equals("手机")) {
+                    suggestions.addAll(Arrays.asList("拍照", "续航", "性能", "屏幕", "鸿蒙", "徕卡", "哈苏", "蔡司", "快充"));
+                } else if (lowerWord.equals("笔记本电脑")) {
+                    suggestions.addAll(Arrays.asList("性能", "屏幕", "芯片", "显卡", "游戏", "轻薄", "创作", "办公"));
+                } else if (lowerWord.equals("平板")) {
+                    suggestions.addAll(Arrays.asList("性能", "屏幕", "办公", "创作", "高分辨率"));
+                }
+            }
+            // 3. 如果是特征词
+            else if (features.contains(lowerWord)) {
+                // 添加相关品牌
+                suggestions.addAll(brands);
+                // 添加相关分类
+                suggestions.addAll(categories);
+                // 添加相关商品
+                if (featureMap.containsKey(lowerWord)) {
+                    suggestions.addAll(featureMap.get(lowerWord));
+                }
+            }
+            // 4. 如果是商品名称
+            else if (productMap.containsKey(lowerWord)) {
+                // 添加相关品牌、分类、特征
+                suggestions.addAll(productMap.get(lowerWord));
+            }
+            // 5. 其他情况，尝试模糊匹配
+            else {
+                // 模糊匹配品牌
+                for (String brand : brands) {
+                    if (brand.contains(lowerWord)) {
+                        suggestions.add(brand);
+                        if (brandMap.containsKey(brand)) {
+                            suggestions.addAll(brandMap.get(brand));
+                        }
+                    }
+                }
+                // 模糊匹配分类
+                for (String category : categories) {
+                    if (category.contains(lowerWord)) {
+                        suggestions.add(category);
+                        if (categoryMap.containsKey(category)) {
+                            suggestions.addAll(categoryMap.get(category));
+                        }
+                    }
+                }
+                // 模糊匹配特征
+                for (String feature : features) {
+                    if (feature.contains(lowerWord)) {
+                        suggestions.add(feature);
+                        if (featureMap.containsKey(feature)) {
+                            suggestions.addAll(featureMap.get(feature));
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 后处理：去重、过滤、排序
+        Set<String> uniqueSuggestions = new HashSet<>(suggestions);
+        // 移除与查询词完全相同的建议
+        uniqueSuggestions.remove(query);
+        // 移除过短的建议（长度小于2）
+        uniqueSuggestions.removeIf(s -> s.length() < 2);
+        
+        List<String> finalSuggestions = new ArrayList<>(uniqueSuggestions);
+        // 根据建议的相关性进行排序
+        Collections.sort(finalSuggestions, (a, b) -> {
+            // 优先显示品牌和分类
+            boolean aIsBrandOrCategory = brands.contains(a) || categories.contains(a);
+            boolean bIsBrandOrCategory = brands.contains(b) || categories.contains(b);
+            if (aIsBrandOrCategory && !bIsBrandOrCategory) return -1;
+            if (!aIsBrandOrCategory && bIsBrandOrCategory) return 1;
+            // 其次显示特征
+            boolean aIsFeature = features.contains(a);
+            boolean bIsFeature = features.contains(b);
+            if (aIsFeature && !bIsFeature) return -1;
+            if (!aIsFeature && bIsFeature) return 1;
+            // 最后显示商品名称
+            return a.compareTo(b);
+        });
+        
+        // 限制最多返回10个建议
+        return finalSuggestions.subList(0, Math.min(10, finalSuggestions.size()));
     }
     
     /**
@@ -324,8 +416,8 @@ public class IntelligentSearchService {
      * @return 商品对象
      */
     private Product getProductById(int productId) {
-        for (Product product : productList) {
-            if (product.getProduct_id() == productId) {
+        for (Product product : mockProducts) {
+            if (product.getProductId() == productId) {
                 return product;
             }
         }
