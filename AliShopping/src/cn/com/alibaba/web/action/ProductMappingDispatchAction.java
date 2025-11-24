@@ -1,63 +1,144 @@
 package cn.com.alibaba.web.action;
 
+import java.util.List;
+import java.util.Map;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+import org.apache.struts2.ServletActionContext;
+
 import com.opensymphony.xwork2.ActionSupport;
 
+import cn.com.alibaba.biz.impl.IntelligentSearchService;
+import cn.com.alibaba.biz.impl.ReviewAnalysisService;
+import cn.com.alibaba.web.model.Product;
+import cn.com.alibaba.web.model.ProductReview;
+import cn.com.alibaba.web.model.ReviewKeyword;
+
 /**
- * ÉÌÆ·¹ÜÀíºËĞÄ¿ØÖÆÀà
+ * å•†å“ç®¡ç†ç›¸å…³çš„æ§åˆ¶å™¨
  * @author hadoop
  *
  */
 public class ProductMappingDispatchAction  extends ActionSupport{
+	private static final long serialVersionUID = 1L;
+	private IntelligentSearchService searchService;
+	private ReviewAnalysisService reviewAnalysisService;
+	
+	public ProductMappingDispatchAction() {
+		searchService = new IntelligentSearchService();
+		reviewAnalysisService = new ReviewAnalysisService();
+	}
+	
 	/**
-	 * ÏÔÊ¾ÎÒµÄ GWAP Ê×Ò³Ãæ
+	 * æ˜¾ç¤ºæ™ºèƒ½æœç´¢é¡µé¢
+	 */
+	public String toSearch() {
+		return SUCCESS;
+	}
+
+	/**
+	 * æ™ºèƒ½æœç´¢å•†å“
+	 */
+	public String searchProduct() {
+		HttpServletRequest request = ServletActionContext.getRequest();
+		String queryString = request.getParameter("query");
+		String categoryIdStr = request.getParameter("categoryId");
+		String minPriceStr = request.getParameter("minPrice");
+		String maxPriceStr = request.getParameter("maxPrice");
+		
+		int categoryId = categoryIdStr != null && !categoryIdStr.isEmpty() ? Integer.parseInt(categoryIdStr) : 0;
+		double minPrice = minPriceStr != null && !minPriceStr.isEmpty() ? Double.parseDouble(minPriceStr) : -1;
+		double maxPrice = maxPriceStr != null && !maxPriceStr.isEmpty() ? Double.parseDouble(maxPriceStr) : -1;
+		
+		List<Product> searchResults = searchService.intelligentSearch(queryString, categoryId, minPrice, maxPrice);
+		
+		request.setAttribute("searchResults", searchResults);
+		request.setAttribute("query", queryString);
+		request.setAttribute("categoryId", categoryId);
+		request.setAttribute("minPrice", minPrice);
+		request.setAttribute("maxPrice", maxPrice);
+		
+		return SUCCESS;
+	}
+
+	/**
+	 * æ˜¾ç¤ºå•†å“è¯„ä»·åˆ†æé¡µé¢
+	 */
+	public String toReviewAnalysis() {
+		HttpServletRequest request = ServletActionContext.getRequest();
+		String productIdStr = request.getParameter("productId");
+		
+		if (productIdStr != null && !productIdStr.isEmpty()) {
+			int productId = Integer.parseInt(productIdStr);
+			Map<String, Object> analysisResult = reviewAnalysisService.analyzeProductReviews(productId);
+			
+			request.setAttribute("analysisResult", analysisResult);
+			request.setAttribute("productId", productId);
+		}
+		
+		return SUCCESS;
+	}
+
+	/**
+	 * è·å–æ‰€æœ‰å•†å“
+	 */
+	public String listAllProduct() {
+		List<Product> productList = searchService.getAllProducts();
+		HttpServletRequest request = ServletActionContext.getRequest();
+		request.setAttribute("productList", productList);
+		return SUCCESS;
+	}
+	
+	/**
+	 * æ˜¾ç¤ºå•†å“è¯¦æƒ…
+	 */
+	public String showDetail() {
+		HttpServletRequest request = ServletActionContext.getRequest();
+		String productIdStr = request.getParameter("productId");
+		
+		if (productIdStr != null && !productIdStr.isEmpty()) {
+			int productId = Integer.parseInt(productIdStr);
+			// è¿™é‡Œå¯ä»¥æ·»åŠ è·å–å•†å“è¯¦æƒ…çš„é€»è¾‘
+			request.setAttribute("productId", productId);
+		}
+		
+		return SUCCESS;
+	}
+	
+	// å…¶ä»–æ–¹æ³•ä¿æŒä¸å˜...
+	
+	/**
+	 * æ˜¾ç¤ºæˆ‘çš„ GWAP é¦–é¡µ
 	 */
 	public void index() {
 
 	}
 
 	/**
-	 * ÏÔÊ¾ÉÌÆ·Ã÷Ï¸
-	 */
-	void showDetail() {
-
-	}
-
-	/**
-	 * °´ÕÕÀà±ğ¼ìË÷ÉÌÆ·
-	 */
-	public void searchProduct() {
-
-	}
-
-	/**
-	 * Ìí¼Ó·¢²¼ÉÌÆ·£¨¹ÜÀíÔ±)
+	 * æ·»åŠ æ–°å•†å“(ç®¡ç†å‘˜)
 	 */
 	public void addProduct() {
 
 	}
-	/**
-	 * µÃµ½ËùÓĞµÄÉÌÆ·
-	 */
-	public void listAllProduct() {
-
-	}
 
 	/**
-	 * É¾³ıºÍÏÂ¼ÜÉÌÆ·
+	 * åˆ é™¤æŒ‡å®šç¼–å·çš„å•†å“
 	 */
 	public void deleteProductById() {
 
 	}
 
 	/**
-	 * ´òÆğĞŞ¸ÄÉÌÆ·ĞÅÏ¢Ò³Ãæ
+	 * è½¬åˆ°ä¿®æ”¹å•†å“ä¿¡æ¯é¡µé¢
 	 */
 	public void toModifyProduct() {
 
 	}
 
 	/**
-	 * ĞŞ¸ÄÉÌÆ·ĞÅÏ¢
+	 * ä¿®æ”¹å•†å“ä¿¡æ¯
 	 */
 	public void modifyProduct() {
 

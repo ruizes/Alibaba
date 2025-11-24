@@ -20,27 +20,36 @@
 	
 		<!--首页面 -->
 		<action name="productIndex"
-			class="cn.com.alibaba.web.action."
+			class="cn.com.alibaba.web.action.ProductMappingDispatchAction"
 			method="index">
-			<!-- <result name="manager">userlogout</result> -->
 			<result name="success" >/product/productIndex.jsp</result>
 		</action>
-		<action name="productSearch" 
-			class="cn.com.alibaba.web.action."
+		<action name="productToSearch"
+			class="cn.com.alibaba.web.action.ProductMappingDispatchAction"
+			method="toSearch">
+			<result name="success">/product/productSearch.jsp</result>
+		</action>
+		<action name="productSearch"
+			class="cn.com.alibaba.web.action.ProductMappingDispatchAction"
 			method="searchProduct">
 			<result name="success">/product/productSearch.jsp</result>
 		</action>
 		
 		<!--商品管理 -->
 		<action name="productDetail"
-			class="cn.com.alibaba.web.action."
+			class="cn.com.alibaba.web.action.ProductMappingDispatchAction"
 			method="showDetail">
 			<result name="success">/product/productDetail.jsp</result>
 		</action>
-		<action name="productList" 
-			class="cn.com.alibaba.web.action."
+		<action name="productList"
+			class="cn.com.alibaba.web.action.ProductMappingDispatchAction"
 			method="listAllProduct">
 			<result name="success" >/product/productList.jsp</result>
+		</action>
+		<action name="productReviewAnalysis"
+			class="cn.com.alibaba.web.action.ProductMappingDispatchAction"
+			method="toReviewAnalysis">
+			<result name="success">/product/productReviewAnalysis.jsp</result>
 		</action>
 		<action  name="productAdd"
 			class="cn.com.alibaba.web.action."
