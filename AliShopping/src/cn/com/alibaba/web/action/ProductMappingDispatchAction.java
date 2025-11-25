@@ -1,63 +1,117 @@
 package cn.com.alibaba.web.action;
 
 import com.opensymphony.xwork2.ActionSupport;
+import java.util.List;
+import cn.com.alibaba.web.model.Product;
+import cn.com.alibaba.biz.impl.ProductBusinessImp;
 
 /**
- * 商品管理核心控制类
+ * 鍟嗗搧鏄犲皠璋冨害Action
  * @author hadoop
  *
  */
 public class ProductMappingDispatchAction  extends ActionSupport{
+    private String keyword;
+    private int categoryId;
+    private double minPrice;
+    private double maxPrice;
+    private List<Product> productList;
+    private ProductBusinessImp productBusiness = new ProductBusinessImp();
+
+    /**
+     * 鏄剧ず鍟嗗搧棣栭〉
+     */
+    public void index() {
+
+    }
+
+    /**
+     * 鏄剧ず鍟嗗搧璇︽儏
+     */
+    void showDetail() {
+
+    }
+
+    /**
+     * 鎼滅储鍟嗗搧
+     */
+    public String searchProduct() {
+        // 杩欓噷鍙互娣诲姞璇箟鑱旀兂銆佹嫾鍐欑籂閿欑瓑鏅鸿兘鎼滅储鍔熻兘
+        // 鐩墠鍏堝疄鐜板熀浜庡叧閿瘝鍜屽缁村害绛涢�夌殑鎼滅储
+        productList = productBusiness.searchProducts(keyword, categoryId, minPrice, maxPrice);
+        return SUCCESS;
+    }
+
+    // getter鍜宻etter鏂规硶
+    public String getKeyword() {
+        return keyword;
+    }
+
+    public void setKeyword(String keyword) {
+        this.keyword = keyword;
+    }
+
+    public int getCategoryId() {
+        return categoryId;
+    }
+
+    public void setCategoryId(int categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public double getMinPrice() {
+        return minPrice;
+    }
+
+    public void setMinPrice(double minPrice) {
+        this.minPrice = minPrice;
+    }
+
+    public double getMaxPrice() {
+        return maxPrice;
+    }
+
+    public void setMaxPrice(double maxPrice) {
+        this.maxPrice = maxPrice;
+    }
+
+    public List<Product> getProductList() {
+        return productList;
+    }
+
+    public void setProductList(List<Product> productList) {
+        this.productList = productList;
+    }
+
 	/**
-	 * 显示我的 GWAP 首页面
-	 */
-	public void index() {
-
-	}
-
-	/**
-	 * 显示商品明细
-	 */
-	void showDetail() {
-
-	}
-
-	/**
-	 * 按照类别检索商品
-	 */
-	public void searchProduct() {
-
-	}
-
-	/**
-	 * 添加发布商品（管理员)
+	 * 锟斤拷锟接凤拷锟斤拷锟斤拷品锟斤拷锟斤拷锟斤拷员)
 	 */
 	public void addProduct() {
 
 	}
 	/**
-	 * 得到所有的商品
+	 * 锟矫碉拷锟斤拷锟叫碉拷锟斤拷品
 	 */
 	public void listAllProduct() {
 
 	}
 
 	/**
-	 * 删除和下架商品
+	 * 删锟斤拷锟斤拷锟铰硷拷锟斤拷品
 	 */
 	public void deleteProductById() {
 
 	}
 
 	/**
-	 * 打起修改商品信息页面
+	 * 锟斤拷锟斤拷锟睫革拷锟斤拷品锟斤拷息页锟斤拷
 	 */
 	public void toModifyProduct() {
 
 	}
 
 	/**
-	 * 修改商品信息
+	 * 锟睫革拷锟斤拷品锟斤拷息
 	 */
 	public void modifyProduct() {
 

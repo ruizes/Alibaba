@@ -26,10 +26,10 @@
 			<result name="success" >/product/productIndex.jsp</result>
 		</action>
 		<action name="productSearch" 
-			class="cn.com.alibaba.web.action."
-			method="searchProduct">
-			<result name="success">/product/productSearch.jsp</result>
-		</action>
+		class="cn.com.alibaba.web.action.ProductMappingDispatchAction"
+		method="searchProduct">
+		<result name="success">/product/productSearch.jsp</result>
+	</action>
 		
 		<!--商品管理 -->
 		<action name="productDetail"

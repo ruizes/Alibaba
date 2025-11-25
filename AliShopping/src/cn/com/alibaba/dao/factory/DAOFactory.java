@@ -1,6 +1,7 @@
 package cn.com.alibaba.dao.factory;
 
 import cn.com.alibaba.dao.impl.CategoryDAOImpl;
+import cn.com.alibaba.dao.impl.CommentDAOImpl;
 import cn.com.alibaba.dao.impl.OrderLineDAOImpl;
 import cn.com.alibaba.dao.impl.OrderStatusDAOImpl;
 import cn.com.alibaba.dao.impl.OrdersDAOImpl;
@@ -35,8 +36,12 @@ public class DAOFactory {
 	}
 	
 	public static UserDAOImpl getUserDAOImpl() throws Exception {
-		return new UserDAOImpl();
-	}
+	return new UserDAOImpl();
+}
+
+public static CommentDAOImpl getCommentDAOImpl() throws Exception {
+	return new CommentDAOImpl();
+}
 	
 	
 	

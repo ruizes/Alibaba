@@ -3,61 +3,98 @@ package cn.com.alibaba.biz.impl;
 import java.util.List;
 
 import cn.com.alibaba.web.model.Product;
+import cn.com.alibaba.dao.impl.ProductDAOImpl;
+import cn.com.alibaba.util.SearchUtil;
 
 /**
- *  ProductBusinessImpl ÉÌÆ·¹ÜÀíÊµÏÖÀà
+ * ProductBusinessImpl å•†å“ä¸šåŠ¡å®ç°ç±»
  * @author hadoop
  *
  */
 public class ProductBusinessImp {
-	
-	public ProductBusinessImp(){
-		
-	}
-	/**
-	 * ¸ù¾İÉÌÆ· ID È¡µÃÏàÓ¦µÄÉÌÆ·
-	 */
-	public Product getProductById(Long lon){
-		Product product = null;
-		
-		return product;
-	}
-	/**
-	 * È¡µÃÈ«²¿µÄÉÌÆ·
-	 */
-	public List findAllProducts(){
-		List list = null;
-		
-		return list;
-	}
-	
-	/**
-	 * É¾³ıÉÌÆ·¸ù¾İÖ¸¶¨µÄÉÌÆ· ID
-	 */
-	public void deleteProductById(Long log){
-		
-	}
-	
-	/**
-	 * ĞŞ¸ÄÉÌÆ·¸ù¾İÖ¸¶¨µÄÉÌÆ· ID
-	 */
-	public void modifyProduct(Product product){
-		
-	}
-	
-	/**
-	 * Ìí¼ÓÉÌÆ·
-	 */
-	public void addProduct(Product product){
-		
-	}
-	
-	/**
-	 *  ¸ù¾İÖ¸¶¨µÄÀà±ğ ID µÃµ½ÆäÏÂËùÓĞÉÌÆ·
-	 */
-	public List findAllProductByCategoryID(Long lo){
-		List list = null;
-		
-		return list;
-	}
+    private ProductDAOImpl productDAO = new ProductDAOImpl();
+    
+    public ProductBusinessImp(){
+        
+    }
+    /**
+     * æ ¹æ®å•†å“ ID è·å–å¯¹åº”çš„å•†å“
+     */
+    public Product getProductById(Long lon){
+        Product product = null;
+        
+        return product;
+    }
+    /**
+     * è·å–æ‰€æœ‰å•†å“
+     */
+    public List findAllProducts(){
+        List list = null;
+        
+        return list;
+    }
+    
+    /**
+     * åˆ é™¤å•†å“ï¼Œæ ¹æ®æŒ‡å®šçš„å•†å“ ID
+     */
+    public void deleteProductById(Long log){
+        
+    }
+    
+    /**
+     * ä¿®æ”¹å•†å“ï¼Œæ ¹æ®æŒ‡å®šçš„å•†å“ ID
+     */
+    public void modifyProduct(Product product){
+        
+    }
+    
+    /**
+     * æ·»åŠ å•†å“
+     */
+    public void addProduct(Product product){
+        
+    }
+    
+    /**
+     *  æ ¹æ®æŒ‡å®šçš„åˆ†ç±» ID å¾—åˆ°è¯¥åˆ†ç±»ä¸‹çš„å•†å“
+     */
+    public List findAllProductByCategoryID(Long lo){
+        List list = null;
+        
+        return list;
+    }
+    
+    /**
+     * æœç´¢å•†å“ï¼Œæ”¯æŒå…³é”®è¯ã€åˆ†ç±»å’Œä»·æ ¼åŒºé—´ç­›é€‰ï¼Œä»¥åŠè¯­ä¹‰åˆ†æå’Œæ‹¼å†™çº é”™
+     */
+    public List<Product> searchProducts(String keyword, int categoryId, double minPrice, double maxPrice){
+        List<Product> list = null;
+        
+        try {
+            // 1. æ‹¼å†™çº é”™
+            String correctedKeyword = SearchUtil.correctSpelling(keyword);
+            
+            // 2. è¯­ä¹‰è”æƒ³ï¼Œè·å–ç›¸å…³æœç´¢å…³é”®è¯
+            List<String> semanticKeywords = SearchUtil.getSemanticSuggestions(correctedKeyword);
+            
+            // 3. æ‰§è¡Œæœç´¢ï¼Œå…ˆä½¿ç”¨çº é”™åçš„å…³é”®è¯
+            list = productDAO.searchProducts(correctedKeyword, categoryId, minPrice, maxPrice);
+            
+            // 4. å¦‚æœæ²¡æœ‰æ‰¾åˆ°ç»“æœï¼Œå°è¯•ä½¿ç”¨è¯­ä¹‰è”æƒ³çš„å…³é”®è¯
+            if (list == null || list.isEmpty()) {
+                for (String semanticKeyword : semanticKeywords) {
+                    if (!semanticKeyword.equals(correctedKeyword)) {
+                        list = productDAO.searchProducts(semanticKeyword, categoryId, minPrice, maxPrice);
+                        if (list != null && !list.isEmpty()) {
+                            break;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        
+        return list;
+    }
 }

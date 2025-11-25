@@ -175,5 +175,27 @@ CREATE TABLE `users` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8;
 
 -- ----------------------------
+-- Table structure for `comment`
+-- ----------------------------
+DROP TABLE IF EXISTS `comment`;
+CREATE TABLE `comment` (
+  `comment_id` int(11) NOT NULL AUTO_INCREMENT,
+  `username` varchar(20) NOT NULL,
+  `product_id` int(11) NOT NULL,
+  `content` text NOT NULL,
+  `rating` int(11) NOT NULL,
+  `comment_time` datetime NOT NULL,
+  PRIMARY KEY (`comment_id`),
+  KEY `comment_username_fk` (`username`),
+  KEY `comment_product_id_fk` (`product_id`),
+  CONSTRAINT `comment_username_fk` FOREIGN KEY (`username`) REFERENCES `users` (`username`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `comment_product_id_fk` FOREIGN KEY (`product_id`) REFERENCES `product` (`product _id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of comment
+-- ----------------------------
+
+-- ----------------------------
 -- Records of users
 -- ----------------------------
