@@ -1,16 +1,26 @@
 package cn.com.alibaba.dao.impl;
 
 import java.util.List;
-
+import org.hibernate.Query;
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.cfg.Configuration;
 import cn.com.alibaba.web.model.Product;
 
 /**
- * ProductDAOImpl Ìá¹©ÉÌÆ·Ïà¹ØÊı¾İ¿â²Ù×÷
+ * ProductDAOImpl æä¾›å•†å“æ•°æ®çš„æ•°æ®åº“æ“ä½œ
  * 
  * @author hadoop
  * 
  */
 public class ProductDAOImpl {
+    private SessionFactory sessionFactory;
+    
+    public ProductDAOImpl() {
+        // åˆå§‹åŒ–Hibernateä¼šè¯å·¥å‚
+        Configuration configuration = new Configuration().configure();
+        sessionFactory = configuration.buildSessionFactory();
+    }
 	String AUTHOR;
 	String BASEPRICE;
 	String DESCRIPTION;
@@ -20,7 +30,7 @@ public class ProductDAOImpl {
 	String PUBLISH;
 
 	/**
-	 * ¸ù¾İ³Ö¾Ã»¯µÄ Pojo É¾³ıÊı¾İ¿âÖĞÏàÓ¦Êı¾İ.
+	 * ï¿½ï¿½ï¿½İ³Ö¾Ã»ï¿½ï¿½ï¿½ Pojo É¾ï¿½ï¿½ï¿½ï¿½ï¿½İ¿ï¿½ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½.
 	 * @param product
 	 */
 	public void delete(Product product) {
@@ -28,7 +38,7 @@ public class ProductDAOImpl {
 	}
 
 	/**
-	 * ²é¿´È«²¿È«²¿ÉÌÆ·
+	 * ï¿½é¿´È«ï¿½ï¿½È«ï¿½ï¿½ï¿½ï¿½Æ·
 	 * @return
 	 */
 	public List findAllProducts() {
@@ -67,7 +77,7 @@ public class ProductDAOImpl {
 	}
 
 	/**
-	 * ¸ù¾İ·¶Àı Pojo È¡µÃÊı¾İ¿âÖĞµÄÏàÓ¦Êı¾İ.
+	 * ï¿½ï¿½ï¿½İ·ï¿½ï¿½ï¿½ Pojo È¡ï¿½ï¿½ï¿½ï¿½ï¿½İ¿ï¿½ï¿½Ğµï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½.
 	 * @param product
 	 * @return
 	 */
@@ -77,7 +87,7 @@ public class ProductDAOImpl {
 	}
 
 	/**
-	 * ¸ù¾İ Pojo µÄÖ÷¼üÈ¡µÃÊı¾İ¿âÖĞµÄÏàÓ¦Êı¾İ
+	 * ï¿½ï¿½ï¿½ï¿½ Pojo ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½ï¿½İ¿ï¿½ï¿½Ğµï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½
 	 * @param lg
 	 * @return 
 	 */
@@ -117,7 +127,7 @@ public class ProductDAOImpl {
 	}
 
 	/**
-	 * ¸ù¾İ Pojo µÄÊôĞÔÃûºÍPojo ÊôĞÔµÄÖµÔÚÊı¾İ¿âÖĞÈ¡µÃÏàÓ¦Êı¾İ.
+	 * ï¿½ï¿½ï¿½ï¿½ Pojo ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Pojo ï¿½ï¿½ï¿½Ôµï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½İ¿ï¿½ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½ï¿½ï¿½ï¿½.
 	 * @param str
 	 * @param obj
 	 * @return
@@ -138,7 +148,7 @@ public class ProductDAOImpl {
 	}
 
 	/**
-	 * °ÑÓÎÀëµÄ Pojo ÔÙ´Î±ä³É³Ö¾Ã»¯µÄ Pojo
+	 * ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Pojo ï¿½Ù´Î±ï¿½É³Ö¾Ã»ï¿½ï¿½ï¿½ Pojo
 	 * @param product
 	 */
 	public void lock(Product product) {
@@ -146,31 +156,92 @@ public class ProductDAOImpl {
 	}
 
 	/**
-	 * ºÏ²¢ÓÎÀëµÄ Pojo£¬ Ê¹ÓÎÀëµÄ Pojo ÔÙ´Î±ä³É³Ö¾Ã»¯µÄ Pojo
-	 * @param product
-	 * @return
-	 */
-	public Product merge(Product product) {
-		Product product1= null;
-		
-		return product1;
-	}
-	
+ * åˆå¹¶ç»™å®šçš„ Pojoï¼Œ ä½¿ç»™å®š Pojo å†æ¬¡æˆä¸ºæŒä¹…åŒ– Pojo
+ * @param product
+ * @return
+ */
+public Product merge(Product product) {
+    Session session = sessionFactory.openSession();
+    session.beginTransaction();
+    Product product1 = (Product) session.merge(product);
+    session.getTransaction().commit();
+    session.close();
+    return product1;
+}
 
-	/**
-	 * °ÑÉĞÎ´³Ö¾Ã»¯µÄ PojoµÇÂ¼ÖÁÊı¾İ¿â
-	 * @param product
-	 */
-	public void save(Product product) {
-		
-	}
 
-	/**
-	 * ¸ù¾İ Pojo µÄ×´Ì¬£¬½øĞĞµÇÂ¼»òÕß¸üĞÂÖÁÊı¾İ¿âµÄ²Ù×÷
-	 * @param product
-	 */
-	public void saveOrUpdate(Product product) {
-		
-	}
+/**
+ * ä¿å­˜æœªæŒä¹…åŒ–çš„ Pojoåˆ°æ•°æ®åº“
+ * @param product
+ */
+public void save(Product product) {
+    Session session = sessionFactory.openSession();
+    session.beginTransaction();
+    session.save(product);
+    session.getTransaction().commit();
+    session.close();
+}
+
+/**
+ * æ ¹æ® Pojo çš„çŠ¶æ€ï¼Œå¯¹æ•°æ®åº“çš„è®°å½•è¿›è¡Œæ›´æ–°æˆ–æ’å…¥
+ * @param product
+ */
+public void saveOrUpdate(Product product) {
+    Session session = sessionFactory.openSession();
+    session.beginTransaction();
+    session.saveOrUpdate(product);
+    session.getTransaction().commit();
+    session.close();
+}
+
+/**
+ * æœç´¢å•†å“ï¼Œæ”¯æŒå…³é”®è¯ã€åˆ†ç±»å’Œä»·æ ¼åŒºé—´ç­›é€‰
+ * @param keyword
+ * @param categoryId
+ * @param minPrice
+ * @param maxPrice
+ * @return
+ */
+public List<Product> searchProducts(String keyword, int categoryId, double minPrice, double maxPrice) {
+    Session session = sessionFactory.openSession();
+    session.beginTransaction();
+    
+    // æ„å»ºHQLæŸ¥è¯¢è¯­å¥
+    String hql = "FROM Product WHERE 1=1";
+    if (keyword != null && !keyword.isEmpty()) {
+        hql += " AND (name LIKE :keyword OR intro LIKE :keyword)";
+    }
+    if (categoryId > 0) {
+        hql += " AND category_id = :categoryId";
+    }
+    if (minPrice > 0) {
+        hql += " AND basePrice >= :minPrice";
+    }
+    if (maxPrice > 0) {
+        hql += " AND basePrice <= :maxPrice";
+    }
+    
+    Query query = session.createQuery(hql);
+    
+    // è®¾ç½®æŸ¥è¯¢å‚æ•°
+    if (keyword != null && !keyword.isEmpty()) {
+        query.setParameter("keyword", "%" + keyword + "%");
+    }
+    if (categoryId > 0) {
+        query.setParameter("categoryId", categoryId);
+    }
+    if (minPrice > 0) {
+        query.setParameter("minPrice", minPrice);
+    }
+    if (maxPrice > 0) {
+        query.setParameter("maxPrice", maxPrice);
+    }
+    
+    List<Product> productList = query.list();
+    session.getTransaction().commit();
+    session.close();
+    
+    return productList;
+}
 
 }

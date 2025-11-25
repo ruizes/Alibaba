@@ -1,6 +1,7 @@
 package cn.com.alibaba.biz.factory;
 
 import cn.com.alibaba.biz.impl.CategoryBusinessImpl;
+import cn.com.alibaba.biz.impl.CommentBusinessImpl;
 import cn.com.alibaba.biz.impl.OrderBusinessImpl;
 import cn.com.alibaba.biz.impl.OrderStatusBusinessImp;
 import cn.com.alibaba.biz.impl.PayWayBusinessImpl;
@@ -37,7 +38,11 @@ public class BusinessFactory {
 	}
 	
 	public static UserBusinessImpl getUserBusinessImpl() throws Exception {
-		return new UserBusinessImpl();
-	}
+	return new UserBusinessImpl();
+}
+
+public static CommentBusinessImpl getCommentBusinessImpl() throws Exception {
+	return new CommentBusinessImpl();
+}
 	
 }
