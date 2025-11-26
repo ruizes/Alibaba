@@ -201,7 +201,31 @@
 			method="usernameValidate">
 			<result name="success">/user/register.jsp </result>
 		</action>
-	
+
+		<!-- 搜索相关Action -->
+		<action name="search"
+			class="cn.com.alibaba.web.action.SearchMappingDispatchAction"
+			method="search">
+			<result name="searchResult">/search/searchResult.jsp</result>
+		</action>
+		<action name="getSuggestions"
+			class="cn.com.alibaba.web.action.SearchMappingDispatchAction"
+			method="getSuggestions">
+			<result name="suggestions">/search/suggestions.jsp</result>
+		</action>
+		<action name="getHotKeywords"
+			class="cn.com.alibaba.web.action.SearchMappingDispatchAction"
+			method="getHotKeywords">
+			<result name="hotKeywords">/search/hotKeywords.jsp</result>
+		</action>
+
+		<!-- 评价分析相关Action -->
+		<action name="analyzeReviews"
+			class="cn.com.alibaba.web.action.ReviewAnalysisMappingDispatchAction"
+			method="analyzeReviews">
+			<result name="reviewAnalysis">/review/reviewAnalysis.jsp</result>
+		</action>
+
 	</package>
 </struts>
 
