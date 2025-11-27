@@ -40,4 +40,11 @@ public class BusinessFactory {
 		return new UserBusinessImpl();
 	}
 	
+	public static cn.com.alibaba.biz.impl.ReviewBusinessImpl getReviewBusinessImpl() throws Exception {
+		return new cn.com.alibaba.biz.impl.ReviewBusinessImpl();
+	}
+	
+	public static cn.com.alibaba.biz.impl.SearchBusinessImpl getSearchBusinessImpl() throws Exception {
+		return new cn.com.alibaba.biz.impl.SearchBusinessImpl();
+	}
 }

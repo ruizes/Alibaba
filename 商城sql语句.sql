@@ -177,3 +177,26 @@ CREATE TABLE `users` (
 -- ----------------------------
 -- Records of users
 -- ----------------------------
+
+-- ----------------------------
+-- Table structure for `review`
+-- ----------------------------
+DROP TABLE IF EXISTS `review`;
+CREATE TABLE `review` (
+  `review_id` int(11) NOT NULL AUTO_INCREMENT,
+  `product_id` int(11) NOT NULL,
+  `username` varchar(20) NOT NULL,
+  `rating` int(11) NOT NULL,
+  `content` varchar(1024) NOT NULL,
+  `create_time` datetime NOT NULL,
+  `helpful` int(11) DEFAULT '0',
+  PRIMARY KEY (`review_id`),
+  KEY `review_product_id_fk` (`product_id`),
+  KEY `review_username_fk` (`username`),
+  CONSTRAINT `review_product_id_fk` FOREIGN KEY (`product_id`) REFERENCES `product` (`product _id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `review_username_fk` FOREIGN KEY (`username`) REFERENCES `users` (`username`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8;
+
+-- ----------------------------
+-- Records of review
+-- ----------------------------

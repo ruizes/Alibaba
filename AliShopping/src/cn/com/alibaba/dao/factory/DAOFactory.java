@@ -38,6 +38,7 @@ public class DAOFactory {
 		return new UserDAOImpl();
 	}
 	
-	
-	
+	public static cn.com.alibaba.dao.impl.ReviewDAOImpl getReviewDAOImpl() throws Exception {
+		return new cn.com.alibaba.dao.impl.ReviewDAOImpl();
+	}
 }
